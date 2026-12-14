@@ -104,6 +104,18 @@ Optional environment variables: `PORT`, `OLLAMA_HOST_URL`, `CHAT_MODEL`,
 - No tracking of corrected errors or learned vocabulary yet.
 - First-turn latency includes model load (~5–15 s cold).
 
+## Evals
+
+Reproducible quality checks (stdlib only, no mic needed):
+
+```bash
+python3 evals/run_tutor.py    # probes Rosie: error recall, false positives,
+                              # Spanish handling, CEFR, scenarios, format
+python3 evals/run_stt.py      # phonon-synthesized scripts → STT word error rate
+```
+
+See [evals/README.md](evals/README.md) for the baseline scores and findings.
+
 ## Related work
 
 See [RESEARCH.md](RESEARCH.md) (in Spanish) for a survey of similar

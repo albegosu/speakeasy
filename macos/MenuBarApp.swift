@@ -74,6 +74,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         keepAliveItem.state = .on
         menu.addItem(keepAliveItem)
 
+        let unloadItem = NSMenuItem(title: "Liberar la RAM (descargar modelos)", action: #selector(unloadModels), keyEquivalent: "")
+        unloadItem.target = self
+        menu.addItem(unloadItem)
+
         let logsItem = NSMenuItem(title: "Ver log", action: #selector(openLog), keyEquivalent: "")
         logsItem.target = self
         menu.addItem(logsItem)
@@ -320,6 +324,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     }
 
     // MARK: - Session keep-alive
+
+    /// Unload every model from RAM right now (ollama `keep_alive: 0`), and
+    /// turn off the keep-alive ping so they stay unloaded.
+    @objc private func unloadModels() {
+        if keepAliveSession {
+            keepAliveSession = false
+            keepAliveItem.state = .off
+            updateKeepAliveTimer()
+        }
+        URLSession.shared.dataTask(with: ollamaBase.appendingPathComponent("api/ps")) { [weak self] data, _, _ in
+            guard let self = self, let data = data,
+                  let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+                  let models = obj["models"] as? [[String: Any]] else { return }
+            for m in models {
+                guard let name = m["name"] as? String else { continue }
+                let body: [String: Any] = ["model": name, "keep_alive": 0]
+                var req = URLRequest(url: ollamaBase.appendingPathComponent("api/generate"))
+                req.httpMethod = "POST"
+                req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+                req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+                URLSession.shared.dataTask(with: req).resume()
+            }
+        }.resume()
+    }
 
     /// While a session is active, ping Ollama with a 1-token completion every
     /// 4 minutes so the models stay loaded in RAM between your pauses.

@@ -39,22 +39,33 @@ func drawIcon(side: CGFloat) -> NSImage {
 
         // --- microphone (purple, knocked out of the bubble) ---
         purpleBot.setFill()
-        let mw = s * 0.085                 // mic capsule width
-        let mh = s * 0.185                 // mic capsule height
+        let mw = s * 0.10                  // mic capsule width
+        let mh = s * 0.21                  // mic capsule height
         let cx = s / 2
-        let cy = by + bh * 0.56            // mic center y
+        let bubbleCy = by + bh / 2
+        let cy = bubbleCy + s * 0.03       // capsule center (assembly optically centered)
         let capsule = NSBezierPath(roundedRect: NSRect(x: cx - mw / 2, y: cy - mh / 2,
                                                        width: mw, height: mh),
                                    xRadius: mw / 2, yRadius: mw / 2)
         capsule.fill()
-        // stem + base under the capsule (simple, reads well at icon sizes)
-        let stem = NSBezierPath(rect: NSRect(x: cx - mw * 0.21, y: cy - mh / 2 - s * 0.045,
-                                             width: mw * 0.42, height: s * 0.045))
-        stem.fill()
-        let base = NSBezierPath(roundedRect: NSRect(x: cx - mw * 0.85, y: cy - mh / 2 - s * 0.062,
-                                                    width: mw * 1.7, height: mw * 0.42),
-                                xRadius: mw * 0.21, yRadius: mw * 0.21)
-        base.fill()
+        // stand: half-circle arc wrapping the capsule bottom
+        let arcR = mw * 1.4
+        let arc = NSBezierPath()
+        arc.appendArc(withCenter: NSPoint(x: cx, y: cy), radius: arcR,
+                      startAngle: 180, endAngle: 360, clockwise: false)
+        arc.lineWidth = mw * 0.4
+        arc.lineCapStyle = .round
+        purpleBot.setStroke()
+        arc.stroke()
+        // stem + base
+        let stemBottom = cy - arcR - s * 0.03
+        let stemTopY = cy - mh / 2 + mw * 0.15
+        NSBezierPath(rect: NSRect(x: cx - mw * 0.175, y: stemBottom,
+                                  width: mw * 0.35, height: stemTopY - stemBottom)).fill()
+        let baseH = mw * 0.5
+        NSBezierPath(roundedRect: NSRect(x: cx - mw * 1.3, y: stemBottom - baseH,
+                                         width: mw * 2.6, height: baseH),
+                     xRadius: baseH / 2, yRadius: baseH / 2).fill()
         return true
     }
 }

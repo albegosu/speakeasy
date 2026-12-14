@@ -361,23 +361,30 @@ enum StatusIcon {
         let img = NSImage(size: size, flipped: false) { _ in
             NSColor.black.setFill()
             // solid bubble + tail
-            let bubble = NSBezierPath(roundedRect: NSRect(x: 1, y: 4, width: 16, height: 11.5),
+            let bubble = NSBezierPath(roundedRect: NSRect(x: 1, y: 3.8, width: 16, height: 12),
                                       xRadius: 4.5, yRadius: 4.5)
             bubble.fill()
             let tail = NSBezierPath()
-            tail.move(to: NSPoint(x: 5.2, y: 4.6))
+            tail.move(to: NSPoint(x: 5.2, y: 4.4))
             tail.line(to: NSPoint(x: 3.6, y: 0.8))
-            tail.line(to: NSPoint(x: 8.8, y: 4.2))
+            tail.line(to: NSPoint(x: 8.8, y: 4.0))
             tail.close()
             tail.fill()
             // knock the microphone out of the bubble
             if let ctx = NSGraphicsContext.current { ctx.compositingOperation = .destinationOut }
-            let cap = NSBezierPath(roundedRect: NSRect(x: 7.7, y: 7.6, width: 2.6, height: 5.2),
-                                   xRadius: 1.3, yRadius: 1.3)
+            let cap = NSBezierPath(roundedRect: NSRect(x: 7.5, y: 8.95, width: 3.0, height: 5.4),
+                                   xRadius: 1.5, yRadius: 1.5)
             cap.fill()
-            NSBezierPath(rect: NSRect(x: 8.65, y: 6.3, width: 0.7, height: 1.5)).fill()
-            NSBezierPath(roundedRect: NSRect(x: 6.4, y: 5.6, width: 5.2, height: 1.1),
-                         xRadius: 0.55, yRadius: 0.55).fill()
+            let arc = NSBezierPath()
+            arc.appendArc(withCenter: NSPoint(x: 9, y: 11.65), radius: 4.2,
+                          startAngle: 180, endAngle: 360, clockwise: false)
+            arc.lineWidth = 1.0
+            arc.lineCapStyle = .round
+            NSColor.black.setStroke()
+            arc.stroke()
+            NSBezierPath(rect: NSRect(x: 8.65, y: 6.45, width: 0.7, height: 2.7)).fill()
+            NSBezierPath(roundedRect: NSRect(x: 6.6, y: 5.25, width: 4.8, height: 1.2),
+                         xRadius: 0.6, yRadius: 0.6).fill()
             if let ctx = NSGraphicsContext.current { ctx.compositingOperation = .sourceOver }
             return true
         }

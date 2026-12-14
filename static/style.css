@@ -1,0 +1,124 @@
+:root {
+  --bg: #0f1117;
+  --panel: #171a23;
+  --panel2: #1e2230;
+  --text: #e8eaf0;
+  --muted: #8b91a5;
+  --accent: #5b8cff;
+  --user: #27407a;
+  --tutor: #1e2230;
+  --rec: #ff4d5e;
+  --ok: #3ecf8e;
+  --warn: #f5a623;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+header {
+  padding: 12px 16px;
+  background: var(--panel);
+  border-bottom: 1px solid #262b3a;
+}
+
+.title { display: flex; align-items: baseline; gap: 12px; }
+.title h1 { font-size: 18px; margin: 0; }
+
+.health { font-size: 12px; color: var(--muted); }
+.health.ok { color: var(--ok); }
+.health.bad { color: var(--warn); }
+
+.controls {
+  display: flex; flex-wrap: wrap; gap: 12px; align-items: center;
+  margin-top: 8px; font-size: 13px; color: var(--muted);
+}
+.controls label { display: flex; align-items: center; gap: 6px; }
+.controls select {
+  background: var(--panel2); color: var(--text);
+  border: 1px solid #2c3245; border-radius: 6px; padding: 4px 8px;
+}
+.controls .toggle { cursor: pointer; }
+
+main#chat {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 16px;
+  display: flex; flex-direction: column; gap: 12px;
+  max-width: 860px; width: 100%; margin: 0 auto;
+}
+
+.msg { max-width: 82%; display: flex; flex-direction: column; gap: 3px; }
+.msg .who { font-size: 11px; color: var(--muted); padding: 0 10px; }
+.msg .body {
+  padding: 10px 14px; border-radius: 14px; line-height: 1.45;
+  white-space: pre-wrap; word-break: break-word; font-size: 15px;
+}
+.msg.user { align-self: flex-end; align-items: flex-end; }
+.msg.user .body { background: var(--user); border-bottom-right-radius: 4px; }
+.msg.assistant { align-self: flex-start; align-items: flex-start; }
+.msg.assistant .body { background: var(--tutor); border-bottom-left-radius: 4px; }
+.msg.assistant .body:empty { display: none; }
+
+footer {
+  padding: 10px 16px 16px;
+  background: var(--panel);
+  border-top: 1px solid #262b3a;
+}
+
+.status {
+  min-height: 18px; font-size: 12.5px; color: var(--muted);
+  max-width: 860px; margin: 0 auto 8px; text-align: center;
+}
+.status.listening { color: var(--rec); }
+.status.thinking { color: var(--accent); }
+.status.speaking { color: var(--ok); }
+.status.error { color: var(--rec); }
+
+.input-row {
+  display: flex; gap: 8px; align-items: flex-end;
+  max-width: 860px; margin: 0 auto;
+}
+
+#textInput {
+  flex: 1; resize: none;
+  background: var(--panel2); color: var(--text);
+  border: 1px solid #2c3245; border-radius: 10px;
+  padding: 10px 12px; font-size: 15px; font-family: inherit;
+  max-height: 140px;
+}
+#textInput:focus { outline: 1px solid var(--accent); }
+
+button {
+  border: none; border-radius: 10px; cursor: pointer;
+  background: var(--panel2); color: var(--text);
+  font-size: 18px; padding: 10px 14px;
+  transition: background .15s, transform .1s;
+}
+button:hover:not(:disabled) { background: #2a3045; }
+button:disabled { opacity: .4; cursor: default; }
+
+#micBtn { font-size: 20px; }
+
+#newChatBtn {
+  font-size: 13px; padding: 5px 10px; border-radius: 6px;
+  border: 1px solid #2c3245; background: transparent; color: var(--muted);
+}
+#newChatBtn:hover:not(:disabled) { color: var(--text); background: var(--panel2); }
+#micBtn.recording {
+  background: var(--rec);
+  animation: pulse 1.2s infinite;
+}
+@keyframes pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 77, 94, .5); }
+  70%  { box-shadow: 0 0 0 12px rgba(255, 77, 94, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 77, 94, 0); }
+}

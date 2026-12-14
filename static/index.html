@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>English Tutor · Ollama</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <div class="title">
+      <h1>🎓 English Tutor</h1>
+      <span id="health" class="health">checking Ollama…</span>
+    </div>
+    <div class="controls">
+      <label>Level
+        <select id="level">
+          <option value="A1 (beginner)">A1</option>
+          <option value="A2 (elementary)">A2</option>
+          <option value="B1 (intermediate)" selected>B1</option>
+          <option value="B2 (upper-intermediate)">B2</option>
+          <option value="C1 (advanced)">C1</option>
+        </select>
+      </label>
+      <label>Topic
+        <select id="topic">
+          <option value="free conversation" selected>Free talk</option>
+          <option value="a job interview">Job interview</option>
+          <option value="travel situations (airport, hotel, directions)">Travel</option>
+          <option value="ordering food at a restaurant">Restaurant</option>
+          <option value="hobbies and free time">Hobbies</option>
+          <option value="work meetings and small talk">Work</option>
+        </select>
+      </label>
+      <label>Voice
+        <select id="voice"><option value="default">default</option></select>
+      </label>
+      <label class="toggle" title="Stop recording automatically after a pause">
+        <input type="checkbox" id="autostop" checked> auto-stop
+      </label>
+      <label class="toggle" title="Let the tutor speak its replies aloud">
+        <input type="checkbox" id="speakReplies" checked> speak replies
+      </label>
+      <button id="newChatBtn" title="Start a new conversation">✧ new chat</button>
+    </div>
+  </header>
+
+  <main id="chat" aria-live="polite"></main>
+
+  <footer>
+    <div id="status" class="status"></div>
+    <div class="input-row">
+      <textarea id="textInput" rows="1"
+        placeholder="Type in English… (or use the microphone)"></textarea>
+      <button id="sendBtn" title="Send message">➤</button>
+      <button id="micBtn" title="Talk">🎙️</button>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

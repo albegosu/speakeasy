@@ -73,3 +73,21 @@ Error taxonomy (this is where it gets interesting):
   `--model gemma4:e4b` vs a whisper build).
 - WER counts every substitution; for tutoring, tense/plural errors matter
   more than punctuation. Weight if needed.
+
+## Real-audio corpus (passive logging)
+
+With **log audio** enabled (default), every voice clip you record during
+practice is saved locally to `evals/corpus/` (gitignored):
+
+- `<stamp>.wav` — your recording, 16 kHz mono
+- `<stamp>.txt` — what the STT heard
+
+To turn a clip into eval data, review the `.txt` and save the *correct*
+sentence as `<stamp>.gold.txt`. Then:
+
+```bash
+python3 evals/run_stt.py --corpus evals/corpus          # gemma on YOUR accent
+python3 evals/run_stt.py --corpus evals/corpus --model whisper   # when whisper exists
+```
+
+Clips without a `.gold.txt` are skipped (counted as "awaiting review").

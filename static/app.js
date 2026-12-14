@@ -12,6 +12,7 @@ const topicSel = document.getElementById('topic');
 const voiceSel = document.getElementById('voice');
 const autostopChk = document.getElementById('autostop');
 const speakChk = document.getElementById('speakReplies');
+const audioLogChk = document.getElementById('audioLog');
 
 /* Conversation scenarios: each one puts Rosie in a role. Keyed by <select id="topic">. */
 const SCENARIOS = {
@@ -91,6 +92,7 @@ function savePrefs() {
       voice: voiceSel.value,
       autostop: autostopChk.checked,
       speak: speakChk.checked,
+      audiolog: audioLogChk.checked,
     }));
   } catch { /* ignore */ }
 }
@@ -103,6 +105,7 @@ function loadPrefs() {
     if (p.topic && [...topicSel.options].some(o => o.value === p.topic)) topicSel.value = p.topic;
     if (p.autostop !== undefined) autostopChk.checked = !!p.autostop;
     if (p.speak !== undefined) speakChk.checked = !!p.speak;
+    if (p.audiolog !== undefined) audioLogChk.checked = !!p.audiolog;
     pendingVoice = p.voice || '';
   } catch { /* ignore */ }
 }
@@ -335,6 +338,11 @@ async function onAudioStopped() {
       statusEl.textContent = 'No entendi nada, inténtalo de nuevo.';
       statusEl.className = 'status error';
       return;
+    }
+    if (audioLogChk.checked) {
+      // fire-and-forget: build the offline STT eval corpus from real practice
+      fetch('/api/corpus?text=' + encodeURIComponent(text), { method: 'POST', body: wav })
+        .catch(() => {});
     }
     addMessage('user', text);
     history.push({ role: 'user', content: text });
@@ -635,7 +643,7 @@ window.__pushToTalk = () => {
   }
 };
 
-for (const el of [levelSel, topicSel, voiceSel, autostopChk, speakChk]) {
+for (const el of [levelSel, topicSel, voiceSel, autostopChk, speakChk, audioLogChk]) {
   el.addEventListener('change', savePrefs);
 }
 

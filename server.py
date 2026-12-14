@@ -6,6 +6,7 @@ Serves the static web app and proxies the three Ollama endpoints we need:
   POST /api/chat        -> Ollama /v1/chat/completions   (SSE pass-through)
   POST /api/transcribe  -> Ollama /v1/audio/transcriptions (multipart pass-through)
   POST /api/speak       -> Ollama /v1/audio/speech       (WAV bytes)
+  POST /api/corpus      -> save practice clip for the STT eval corpus
   GET  /api/config      -> model names for the frontend
   GET  /api/voices      -> phonon voices via /api/show
   GET  /api/health      -> ollama version + loaded models
@@ -17,7 +18,9 @@ Env:  OLLAMA_HOST_URL (default http://localhost:11434), PORT (default 8765),
 
 import json
 import os
+import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
@@ -27,6 +30,7 @@ CHAT_MODEL = os.environ.get("CHAT_MODEL", "gemma4:e4b")
 STT_MODEL = os.environ.get("STT_MODEL", "gemma4:e4b")
 TTS_MODEL = os.environ.get("TTS_MODEL", "phonon")
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
+CORPUS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "evals", "corpus")
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -80,6 +84,8 @@ class Handler(SimpleHTTPRequestHandler):
             return self.transcribe()
         if self.path == "/api/speak":
             return self.speak()
+        if self.path.startswith("/api/corpus"):
+            return self.corpus()
         self.send_error(404)
 
     def health(self):
@@ -190,6 +196,28 @@ class Handler(SimpleHTTPRequestHandler):
             self._proxy_error(exc)
         except (urllib.error.URLError, ConnectionError) as exc:
             self._proxy_error(exc)
+
+    def corpus(self):
+        """Save a practice clip (WAV body + transcript in ?text=) for the
+        offline STT eval corpus. Fire-and-forget; never blocks the chat."""
+        try:
+            wav = self._read_body()
+            query = urllib.parse.urlparse(self.path).query
+            text = urllib.parse.parse_qs(query).get("text", [""])[0]
+            os.makedirs(CORPUS_DIR, exist_ok=True)
+            stamp = time.strftime("%Y%m%d-%H%M%S")
+            base = os.path.join(CORPUS_DIR, stamp)
+            n = 0
+            while os.path.exists(base + ".wav"):
+                n += 1
+                base = os.path.join(CORPUS_DIR, f"{stamp}-{n}")
+            with open(base + ".wav", "wb") as f:
+                f.write(wav)
+            with open(base + ".txt", "w", encoding="utf-8") as f:
+                f.write(text)
+            self._json(200, {"ok": True, "file": os.path.basename(base)})
+        except Exception as exc:  # noqa: BLE001 — logging must never break practice
+            self._json(500, {"ok": False, "error": str(exc)})
 
     def log_message(self, fmt, *args):  # quieter logs
         if self.path.startswith("/api/speak") or self.path.startswith("/api/transcribe"):

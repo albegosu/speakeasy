@@ -79,11 +79,47 @@ def transcribe(wav: bytes, model: str) -> str:
         return json.loads(r.read()).get("text", "")
 
 
+def run_corpus(args) -> int:
+    """Evaluate over recorded practice clips (evals/corpus/*.wav).
+    Ground truth: a sibling .gold.txt file you write after reviewing the
+    .txt (what the STT heard). Pairs without .gold.txt are skipped."""
+    corpus = Path(args.corpus)
+    pairs = sorted(p for p in corpus.glob("*.wav")
+                   if p.with_suffix(".gold.txt").exists())
+    skipped = len(list(corpus.glob("*.wav"))) - len(pairs)
+    if not pairs:
+        print(f"No reviewable clips yet ({skipped} clips awaiting a .gold.txt).")
+        return 0
+    print(f"STT corpus eval: {len(pairs)} clips ({skipped} awaiting review) → {args.model}\n")
+    rows, total_err, total_words, t0 = [], 0, 0, time.time()
+    for wav_path in pairs:
+        gold = wav_path.with_suffix(".gold.txt").read_text(encoding="utf-8").strip()
+        hyp = transcribe(wav_path.read_bytes(), args.model).strip()
+        rate, err = wer(gold, hyp)
+        total_err += err
+        total_words += len(normalize(gold))
+        rows.append(err == 0)
+        mark = "✓" if err == 0 else "✗"
+        print(f"{mark} {wav_path.name}  WER {rate * 100:5.1f}%  «{hyp}»")
+        sys.stdout.flush()
+    overall = total_err / max(1, total_words)
+    print(f"\n— {args.model} on YOUR recordings —")
+    print(f"Word error rate : {overall * 100:.1f}%  ({total_err} errors / {total_words} words)")
+    print(f"Perfect clips   : {sum(rows)}/{len(rows)}")
+    print(f"Wall time       : {time.time() - t0:.0f}s")
+    return 0
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", default="gemma4:e4b")
     ap.add_argument("--voice", default="default")
+    ap.add_argument("--corpus", metavar="DIR",
+                    help="evaluate recorded clips instead of synthesizing scripts")
     args = ap.parse_args()
+
+    if args.corpus:
+        return run_corpus(args)
 
     scripts = load_scripts()
     print(f"STT eval: {len(scripts)} scripts → phonon ({args.voice}) → {args.model}\n")

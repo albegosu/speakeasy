@@ -4,3 +4,4 @@ __pycache__/
 SpeakEasy.app/
 SpeakEasy-*.dmg
 macos/Config.swift
+evals/corpus/

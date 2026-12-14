@@ -30,7 +30,9 @@ CHAT_MODEL = os.environ.get("CHAT_MODEL", "gemma4:e4b")
 STT_MODEL = os.environ.get("STT_MODEL", "gemma4:e4b")
 TTS_MODEL = os.environ.get("TTS_MODEL", "phonon")
 STATIC_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "static")
-CORPUS_DIR = os.path.join(os.path.dirname(os.path.abspath(__file__)), "evals", "corpus")
+CORPUS_DIR = os.environ.get(
+    "SPEAKEASY_CORPUS_DIR",
+    os.path.join(os.path.dirname(os.path.abspath(__file__)), "evals", "corpus"))
 
 
 class Handler(SimpleHTTPRequestHandler):

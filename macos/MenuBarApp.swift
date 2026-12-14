@@ -2,7 +2,21 @@ import Cocoa
 import WebKit
 import Carbon.HIToolbox
 
-// `projectDir` is defined in the generated Config.swift (see macos/build.sh).
+// `devProjectDir` is defined in the generated Config.swift (see macos/build.sh).
+// The app prefers the server bundled inside the .app (self-contained installs);
+// it falls back to the dev repo when running from a checkout.
+private var projectDir: String {
+    if let res = Bundle.main.resourcePath,
+       FileManager.default.fileExists(atPath: res + "/server.py") {
+        return res
+    }
+    return devProjectDir
+}
+
+private var corpusDir: String {
+    let base = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first!
+    return base.appendingPathComponent("SpeakEasy/corpus").path
+}
 
 let serverBase = URL(string: "http://127.0.0.1:8765")!
 let ollamaBase = URL(string: "http://localhost:11434")!
@@ -204,6 +218,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         refreshMenu()
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
+        p.environment = ProcessInfo.processInfo.environment.merging(
+            ["SPEAKEASY_CORPUS_DIR": corpusDir]) { _, new in new }
         p.arguments = ["-c", "cd '\(projectDir)' && exec python3 server.py >> /tmp/speakeasy.log 2>&1"]
         do {
             try p.run()

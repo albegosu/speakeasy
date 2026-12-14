@@ -352,40 +352,39 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     }
 }
 
-/// Menu bar icon: a *solid* speech bubble with the microphone knocked out.
-/// Solid shapes read far better than outlines at 18 px. Template image, so
-/// macOS tints it with `contentTintColor` (status color) in any appearance.
+/// Menu bar icon: the SpeakEasy glyph — a large microphone with a speech
+/// bubble at the top-right (same design as the app icon). Template image,
+/// so macOS tints it with `contentTintColor` (white/green/gray by state).
 enum StatusIcon {
     static func image() -> NSImage {
         let size = NSSize(width: 18, height: 18)
         let img = NSImage(size: size, flipped: false) { _ in
             NSColor.black.setFill()
-            // solid bubble + tail
-            let bubble = NSBezierPath(roundedRect: NSRect(x: 1, y: 3.8, width: 16, height: 12),
-                                      xRadius: 3.9, yRadius: 3.9)
+            // --- speech bubble, top right ---
+            let bubble = NSBezierPath(roundedRect: NSRect(x: 8.6, y: 8.9, width: 8.6, height: 7.6),
+                                      xRadius: 2.1, yRadius: 2.1)
             bubble.fill()
             let tail = NSBezierPath()
-            tail.move(to: NSPoint(x: 5.0, y: 4.3))
-            tail.line(to: NSPoint(x: 3.4, y: 0.7))
-            tail.line(to: NSPoint(x: 8.6, y: 3.9))
+            tail.move(to: NSPoint(x: 10.6, y: 9.6))
+            tail.line(to: NSPoint(x: 9.6, y: 5.6))
+            tail.line(to: NSPoint(x: 13.2, y: 9.1))
             tail.close()
             tail.fill()
-            // knock the microphone out of the bubble
-            if let ctx = NSGraphicsContext.current { ctx.compositingOperation = .destinationOut }
-            let cap = NSBezierPath(roundedRect: NSRect(x: 7.4, y: 9.3, width: 3.2, height: 4.8),
-                                   xRadius: 1.6, yRadius: 1.6)
-            cap.fill()
+            // --- microphone, left ---
+            // capsule
+            NSBezierPath(roundedRect: NSRect(x: 1.6, y: 8.4, width: 4.8, height: 8.0),
+                         xRadius: 2.4, yRadius: 2.4).fill()
+            // U stand around the capsule bottom
             let arc = NSBezierPath()
-            arc.appendArc(withCenter: NSPoint(x: 9, y: 11.7), radius: 4.4,
+            arc.appendArc(withCenter: NSPoint(x: 4.0, y: 8.6), radius: 4.0,
                           startAngle: 180, endAngle: 360, clockwise: false)
-            arc.lineWidth = 0.85
+            arc.lineWidth = 1.7
             arc.lineCapStyle = .round
             NSColor.black.setStroke()
             arc.stroke()
-            NSBezierPath(rect: NSRect(x: 8.68, y: 6.7, width: 0.64, height: 3.0)).fill()
-            NSBezierPath(roundedRect: NSRect(x: 6.3, y: 5.7, width: 5.4, height: 1.0),
-                         xRadius: 0.5, yRadius: 0.5).fill()
-            if let ctx = NSGraphicsContext.current { ctx.compositingOperation = .sourceOver }
+            // stem + base
+            NSBezierPath(rect: NSRect(x: 3.55, y: 2.2, width: 0.9, height: 2.6)).fill()
+            NSBezierPath(rect: NSRect(x: 2.3, y: 1.2, width: 3.4, height: 1.0)).fill()
             return true
         }
         img.isTemplate = true

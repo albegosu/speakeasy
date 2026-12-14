@@ -24,14 +24,22 @@ Ollama ≥ 0.40.12 (tested with 0.40.22 on macOS / Apple Silicon).
 ### Menu bar app (recommended)
 
 A native macOS menu bar app (`SpeakEasy.app`) that manages everything:
-shows server status (🟢/🟠/🔴 mic icon), starts/stops the server, warms
-up the models, and opens the tutor in its own window.
+shows server status (mic icon: green = session active, white = starting,
+gray = off), starts/stops the server, keeps the models warm during your
+session, and opens the tutor in its own window.
 
 ```bash
 bash macos/build.sh              # build SpeakEasy.app (needs swiftc, no Xcode)
 ./install-autostart.sh install   # start it at login (launchd LaunchAgent)
 ./install-autostart.sh status    # check | uninstall → remove autostart
 ```
+
+Or download `SpeakEasy.dmg` from [Releases](https://github.com/albegosu/speakeasy/releases),
+drag it to Applications, and launch it. The app is ad-hoc signed, so the
+first launch may need a right-click → Open.
+
+**⌥Space** anywhere on the keyboard toggles the microphone (start / stop
+recording, or cut the tutor mid-sentence) — no need to focus the window.
 
 The first time you open the tutor window, macOS will ask for microphone
 permission — grant it once.
@@ -51,12 +59,16 @@ Optional environment variables: `PORT`, `OLLAMA_HOST_URL`, `CHAT_MODEL`,
 ## Usage
 
 1. Open http://localhost:8765 and grant microphone permission.
-2. Pick a level (A1–C1), a topic and a voice; the tutor greets you.
-3. Press 🎙️ and speak; recording stops automatically after a pause
-   (auto-stop) or when you press it again. You can also type.
+2. Pick a level (A1–C1), a **scenario** and a voice; the tutor greets you.
+   Scenarios put the tutor in a role: ordering a coffee, job interview,
+   doctor's visit, phone call, meeting friends…
+3. Press 🎙️ (or **⌥Space**) and speak; recording stops automatically after
+   a pause (auto-stop) or when you press it again. You can also type.
 4. The reply streams in as it is generated and is spoken sentence by
    sentence (first sentence in ~1–2 s). Pressing 🎙️ while it talks cuts
-   the audio.
+   the audio. Grammar corrections in the reply are highlighted.
+5. The header pill tracks your session: time, words spoken and exchanges.
+   «✧ new chat» shows the summary before clearing.
 
 ## Persistence (localStorage)
 

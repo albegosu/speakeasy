@@ -2,4 +2,5 @@
 __pycache__/
 *.pyc
 SpeakEasy.app/
+SpeakEasy-*.dmg
 macos/Config.swift

@@ -1,5 +1,6 @@
 import Cocoa
 import WebKit
+import Carbon.HIToolbox
 
 // `projectDir` is defined in the generated Config.swift (see macos/build.sh).
 
@@ -26,6 +27,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     private var keepAliveItem: NSMenuItem!
     private var keepAliveTimer: Timer?
     private var keepAliveSession = true
+    private var hotKeyRef: EventHotKeyRef?
 
     // MARK: - Lifecycle
 
@@ -77,6 +79,32 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         RunLoop.main.add(pollTimer!, forMode: .common)
         poll()
         updateKeepAliveTimer()
+        installHotKey()
+    }
+
+    // MARK: - Global push-to-talk hotkey (⌥Space toggles recording)
+
+    private func installHotKey() {
+        var eventType = EventTypeSpec(eventClass: OSType(kEventClassKeyboard),
+                                      eventKind: UInt32(kEventHotKeyPressed))
+        let handler: EventHandlerUPP = { _, _, userData -> OSStatus in
+            guard let userData = userData else { return noErr }
+            let me = Unmanaged<AppDelegate>.fromOpaque(userData).takeUnretainedValue()
+            me.hotKeyFired()
+            return noErr
+        }
+        InstallEventHandler(GetApplicationEventTarget(), handler, 1, &eventType,
+                            Unmanaged.passUnretained(self).toOpaque(), nil)
+        let keyID = EventHotKeyID(signature: OSType(0x53504B59), id: 1)   // 'SPKY'
+        RegisterEventHotKey(UInt32(kVK_Space), UInt32(optionKey), keyID,
+                            GetApplicationEventTarget(), 0, &hotKeyRef)
+    }
+
+    /// ⌥Space pressed: ask the web page to toggle the microphone
+    /// (start if idle, stop if listening, interrupt the tutor if speaking).
+    private func hotKeyFired() {
+        guard let wv = tutorWindow?.contentView as? WKWebView, wv.url != nil else { return }
+        wv.evaluateJavaScript("window.__pushToTalk && window.__pushToTalk();", completionHandler: nil)
     }
 
     func applicationWillTerminate(_ notification: Notification) {

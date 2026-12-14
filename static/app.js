@@ -13,10 +13,50 @@ const voiceSel = document.getElementById('voice');
 const autostopChk = document.getElementById('autostop');
 const speakChk = document.getElementById('speakReplies');
 
+/* Conversation scenarios: each one puts Rosie in a role. Keyed by <select id="topic">. */
+const SCENARIOS = {
+  free: null,
+  coffee: 'Role-play as a barista at a cozy coffee shop. The student is the customer. Greet them, take their order, ask about size/milk/extras, make small talk, and hand over the drink.',
+  restaurant: 'Role-play as a waiter at a restaurant. The student is the customer. Greet, offer the specials, take the order, check how everything is, and bring the bill.',
+  interview: 'Role-play as a hiring manager interviewing the student for a job they choose at the start. Ask classic interview questions and react to the answers. Be friendly but professional.',
+  travel: 'Role-play helpful locals while the student travels: check-in at an airport or hotel, asking for directions, buying a train ticket. Switch between these mini-scenes as the conversation flows.',
+  doctor: 'Role-play a friendly doctor at a check-up. The student is the patient. Ask about symptoms, sleep, diet, and give simple health advice in easy English.',
+  phone: 'Role-play a phone conversation (the student cannot see you, so sound like it is over the phone: greet, confirm you can hear well, speak naturally). Pick a scenario the student suggests, e.g. calling a friend or a office.',
+  friends: 'Role-play a close friend of the student whom they have not seen in a while. Catch up: ask about their life, work, weekends, and share little stories of your own.',
+  work: 'Role-play a colleague in a multinational company: stand-up meetings, planning, small talk before a call, and explaining something simple at work.',
+};
+
 let config = { chat_model: 'gemma4:e4b', stt_model: 'gemma4:e4b', tts_model: 'phonon' };
 const history = [];            // {role, content}
 let state = 'boot';            // boot | idle | listening | transcribing | thinking | speaking
 let activeTTS = null;
+
+/* ---------------- session stats ---------------- */
+
+const sessionPill = document.getElementById('sessionPill');
+let sessionStart = Date.now();
+let sessionWords = 0;
+let sessionTurns = 0;
+
+function fmtDuration(ms) {
+  const min = Math.round(ms / 60000);
+  if (min < 1) return '<1 min';
+  if (min < 60) return min + ' min';
+  return Math.floor(min / 60) + 'h ' + (min % 60) + 'min';
+}
+
+function updateSessionPill() {
+  if (!sessionWords && !sessionTurns) { sessionPill.textContent = ''; return; }
+  sessionPill.textContent = `⏱ ${fmtDuration(Date.now() - sessionStart)} · ${sessionWords} words · ${sessionTurns} turns`;
+}
+
+function countTurn(text) {
+  sessionWords += text.trim().split(/\s+/).filter(Boolean).length;
+  sessionTurns += 1;
+  updateSessionPill();
+}
+
+setInterval(updateSessionPill, 30000);
 
 /* ---------------- persistence (localStorage) ---------------- */
 
@@ -60,7 +100,7 @@ function loadPrefs() {
     const p = JSON.parse(localStorage.getItem(LS_PREFS) || 'null');
     if (!p) return;
     if (p.level) levelSel.value = p.level;
-    if (p.topic) topicSel.value = p.topic;
+    if (p.topic && [...topicSel.options].some(o => o.value === p.topic)) topicSel.value = p.topic;
     if (p.autostop !== undefined) autostopChk.checked = !!p.autostop;
     if (p.speak !== undefined) speakChk.checked = !!p.speak;
     pendingVoice = p.voice || '';
@@ -159,17 +199,26 @@ async function boot() {
 }
 
 function systemPrompt() {
-  return [
+  const lines = [
     'You are Rosie, a warm and patient English conversation tutor.',
     `The student's CEFR level is ${levelSel.value}. Adapt your vocabulary and sentence length to it.`,
-    `Current conversation topic: ${topicSel.value}.`,
+  ];
+  const scenario = SCENARIOS[topicSel.value];
+  if (scenario) {
+    lines.push(scenario);
+    lines.push('Stay in character the whole time; only break character if the student speaks Spanish or seems lost, then guide them back.');
+  } else {
+    lines.push('Pick an interesting everyday topic and keep the conversation flowing naturally.');
+  }
+  lines.push(
     'Rules:',
     '- Always reply in English, in plain text only (no markdown, no lists, no emoji: your reply is read aloud).',
     '- Keep replies short: 2 to 4 sentences, ending with one natural question to keep the conversation going.',
     '- If the student makes a grammar or vocabulary mistake, correct it briefly in one short sentence (for example: "By the way, we usually say ..."), then continue naturally. Never repeat the same correction twice.',
     '- If the student writes in Spanish, gently encourage them to try in English and model the sentence they needed.',
     '- Be encouraging, friendly and informal.',
-  ].join('\n');
+  );
+  return lines.join('\n');
 }
 
 function buildMessages(extraUser) {
@@ -289,11 +338,35 @@ async function onAudioStopped() {
     addMessage('user', text);
     history.push({ role: 'user', content: text });
     saveHistory();
+    countTurn(text);
     await sendTurn();
   } catch (err) {
     statusEl.textContent = 'Error: ' + err.message;
     statusEl.className = 'status error';
     setState('idle');
+  }
+}
+
+/* ---------------- corrections highlighting ("subtitles") ---------------- */
+
+/* Rosie corrects mistakes with formulas like "By the way, we usually say ...".
+   Wrap those sentences in a highlighted span so the student spots them fast. */
+const CORRECTION_RE = /\b(by the way|we (?:usually |normally |actually )?say|we'?d say|you (?:could|can|might|would) (?:say|use|put)|more natural|the (?:correct|natural) way|it(?:'s| is) better to say|i(?:'d| would) (?:say|use)|remember[,:]?\s)/i;
+
+function renderWithCorrections(bodyEl, text) {
+  bodyEl.textContent = '';
+  // split keeping sentence terminators attached
+  const parts = text.split(/(?<=[.!?])\s+/);
+  for (const part of parts) {
+    if (CORRECTION_RE.test(part)) {
+      const span = document.createElement('span');
+      span.className = 'correction';
+      span.title = 'Correction';
+      span.textContent = part + ' ';
+      bodyEl.append(span);
+    } else {
+      bodyEl.append(document.createTextNode(part + ' '));
+    }
   }
 }
 
@@ -341,6 +414,8 @@ async function sendTurn() {
       }
     }
     tts.flush();
+    renderWithCorrections(bodyEl, full);
+    scrollBottom();
     history.push({ role: 'assistant', content: full });
     saveHistory();
   } catch (err) {
@@ -506,6 +581,7 @@ function sendTyped() {
   if (!text || state !== 'idle') return;
   addMessage('user', text);
   history.push({ role: 'user', content: text });
+  countTurn(text);
   textInput.value = '';
   textInput.style.height = '';
   sendTurn();
@@ -537,10 +613,26 @@ function newChat() {
 
 document.getElementById('newChatBtn').addEventListener('click', () => {
   if (state === 'thinking' || state === 'transcribing') return;
-  if (!history.length || confirm('Start a new conversation? The current one will be deleted.')) {
+  const summary = sessionTurns
+    ? `Session so far: ${fmtDuration(Date.now() - sessionStart)}, ${sessionWords} words spoken, ${sessionTurns} exchanges.\n\n`
+    : '';
+  if (!history.length || confirm(summary + 'Start a new conversation? The current one will be deleted.')) {
     newChat();
+    sessionStart = Date.now(); sessionWords = 0; sessionTurns = 0;
+    updateSessionPill();
   }
 });
+
+/* ---------------- global hotkey bridge (⌥Space from the menu bar app) ---- */
+
+window.__pushToTalk = () => {
+  if (state === 'idle') startRecording();
+  else if (state === 'listening') stopRecording();
+  else if (state === 'speaking') {
+    if (activeTTS) activeTTS.stop();
+    setState('idle');
+  }
+};
 
 for (const el of [levelSel, topicSel, voiceSel, autostopChk, speakChk]) {
   el.addEventListener('change', savePrefs);

@@ -12,6 +12,7 @@
     <div class="title">
       <h1>SpeakEasy</h1>
       <span id="health" class="health">checking Ollama…</span>
+      <span id="sessionPill" class="pill" title="Current session"></span>
     </div>
     <div class="controls">
       <label>Level
@@ -23,14 +24,17 @@
           <option value="C1 (advanced)">C1</option>
         </select>
       </label>
-      <label>Topic
+      <label>Scenario
         <select id="topic">
-          <option value="free conversation" selected>Free talk</option>
-          <option value="a job interview">Job interview</option>
-          <option value="travel situations (airport, hotel, directions)">Travel</option>
-          <option value="ordering food at a restaurant">Restaurant</option>
-          <option value="hobbies and free time">Hobbies</option>
-          <option value="work meetings and small talk">Work</option>
+          <option value="free" selected>Free talk</option>
+          <option value="coffee">Ordering a coffee</option>
+          <option value="restaurant">Restaurant</option>
+          <option value="interview">Job interview</option>
+          <option value="travel">Travel</option>
+          <option value="doctor">Doctor's visit</option>
+          <option value="phone">Phone call</option>
+          <option value="friends">Meeting friends</option>
+          <option value="work">Work & meetings</option>
         </select>
       </label>
       <label>Voice

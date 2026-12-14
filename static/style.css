@@ -66,6 +66,25 @@ header {
 .health.ok { color: var(--ok); border-color: rgba(62, 207, 142, .35); }
 .health.bad { color: var(--warn); border-color: rgba(245, 166, 35, .35); }
 
+.pill {
+  font-size: 11.5px;
+  color: var(--muted);
+  padding: 3px 10px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: rgba(255, 255, 255, .03);
+  white-space: nowrap;
+}
+.pill:empty { display: none; }
+
+.correction {
+  background: rgba(245, 166, 35, .14);
+  border-bottom: 1px dashed rgba(245, 166, 35, .6);
+  border-radius: 4px;
+  padding: 1px 3px;
+  color: #ffd48a;
+}
+
 .controls {
   display: flex; flex-wrap: wrap; gap: 10px; align-items: center;
   margin-top: 10px; font-size: 12.5px; color: var(--muted);

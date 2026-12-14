@@ -7,8 +7,8 @@ let args = CommandLine.arguments
 guard args.count > 1 else { fputs("usage: make-icon.swift <outdir>\n", stderr); exit(1) }
 let outDir = args[1]
 
-let purpleTop = NSColor(srgbRed: 0.55, green: 0.36, blue: 0.96, alpha: 1)   // #8C5CF5
-let purpleBot = NSColor(srgbRed: 0.42, green: 0.20, blue: 0.85, alpha: 1)   // #6B33D9
+let purpleTop = NSColor(srgbRed: 0.60, green: 0.42, blue: 0.96, alpha: 1)   // #996BF5
+let purpleBot = NSColor(srgbRed: 0.49, green: 0.29, blue: 0.91, alpha: 1)   // #7D4AE8
 
 func drawIcon(side: CGFloat) -> NSImage {
     return NSImage(size: NSSize(width: side, height: side), flipped: false) { _ in
@@ -21,17 +21,17 @@ func drawIcon(side: CGFloat) -> NSImage {
         grad.draw(in: NSRect(x: 0, y: 0, width: s, height: s), angle: -90)
 
         // --- speech bubble (white) ---
-        let bw = s * 0.62            // bubble width
-        let bh = s * 0.46            // bubble height
+        let bw = s * 0.64            // bubble width
+        let bh = s * 0.48            // bubble height
         let bx = (s - bw) / 2
-        let by = (s - bh) / 2 + s * 0.045
+        let by = (s - bh) / 2 + s * 0.04
         let bubble = NSBezierPath(roundedRect: NSRect(x: bx, y: by, width: bw, height: bh),
-                                  xRadius: bh * 0.32, yRadius: bh * 0.32)
-        // tail: small triangle at bottom-left pointing down
+                                  xRadius: bw * 0.24, yRadius: bw * 0.24)
+        // tail: sharp triangle at bottom-left
         let tail = NSBezierPath()
-        tail.move(to: NSPoint(x: bx + bw * 0.22, y: by + bh * 0.06))
-        tail.line(to: NSPoint(x: bx + bw * 0.10, y: by - bh * 0.22))
-        tail.line(to: NSPoint(x: bx + bw * 0.42, y: by + bh * 0.02))
+        tail.move(to: NSPoint(x: bx + bw * 0.24, y: by + bh * 0.10))
+        tail.line(to: NSPoint(x: bx + bw * 0.05, y: by - bh * 0.26))
+        tail.line(to: NSPoint(x: bx + bw * 0.44, y: by + bh * 0.02))
         tail.close()
         NSColor.white.setFill()
         bubble.fill()
@@ -39,32 +39,32 @@ func drawIcon(side: CGFloat) -> NSImage {
 
         // --- microphone (purple, knocked out of the bubble) ---
         purpleBot.setFill()
-        let mw = s * 0.10                  // mic capsule width
-        let mh = s * 0.21                  // mic capsule height
+        let mw = s * 0.115                 // mic capsule width
+        let mh = s * 0.17                  // mic capsule height
         let cx = s / 2
         let bubbleCy = by + bh / 2
-        let cy = bubbleCy + s * 0.03       // capsule center (assembly optically centered)
+        let cy = bubbleCy + s * 0.025      // capsule center (assembly optically centered)
         let capsule = NSBezierPath(roundedRect: NSRect(x: cx - mw / 2, y: cy - mh / 2,
                                                        width: mw, height: mh),
                                    xRadius: mw / 2, yRadius: mw / 2)
         capsule.fill()
-        // stand: half-circle arc wrapping the capsule bottom
-        let arcR = mw * 1.4
+        // stand: thin half-circle arc wrapping the capsule bottom
+        let arcR = mw * 1.45
         let arc = NSBezierPath()
         arc.appendArc(withCenter: NSPoint(x: cx, y: cy), radius: arcR,
                       startAngle: 180, endAngle: 360, clockwise: false)
-        arc.lineWidth = mw * 0.4
+        arc.lineWidth = mw * 0.30
         arc.lineCapStyle = .round
         purpleBot.setStroke()
         arc.stroke()
-        // stem + base
-        let stemBottom = cy - arcR - s * 0.03
+        // stem + wide base
+        let stemBottom = cy - arcR - s * 0.022
         let stemTopY = cy - mh / 2 + mw * 0.15
-        NSBezierPath(rect: NSRect(x: cx - mw * 0.175, y: stemBottom,
-                                  width: mw * 0.35, height: stemTopY - stemBottom)).fill()
-        let baseH = mw * 0.5
-        NSBezierPath(roundedRect: NSRect(x: cx - mw * 1.3, y: stemBottom - baseH,
-                                         width: mw * 2.6, height: baseH),
+        NSBezierPath(rect: NSRect(x: cx - mw * 0.16, y: stemBottom,
+                                  width: mw * 0.32, height: stemTopY - stemBottom)).fill()
+        let baseH = mw * 0.42
+        NSBezierPath(roundedRect: NSRect(x: cx - mw * 1.15, y: stemBottom - baseH,
+                                         width: mw * 2.3, height: baseH),
                      xRadius: baseH / 2, yRadius: baseH / 2).fill()
         return true
     }

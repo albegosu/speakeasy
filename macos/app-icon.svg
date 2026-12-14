@@ -1,0 +1,17 @@
+<!-- SpeakEasy app icon. Glyphs: Phosphor "chat-fill" (MIT) and Material
+     Design Icons "microphone" (Apache 2.0), via api.iconify.design. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#996BF5"/>
+      <stop offset="1" stop-color="#7D4AE8"/>
+    </linearGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="228" fill="url(#g)"/>
+  <g transform="translate(512,500) scale(2.6) translate(-136,-124)" fill="#ffffff">
+    <path d="M232 64v128a16 16 0 0 1-16 16H83l-32.6 28.16l-.09.07A15.9 15.9 0 0 1 40 240a16.05 16.05 0 0 1-6.79-1.52A15.84 15.84 0 0 1 24 224V64a16 16 0 0 1 16-16h176a16 16 0 0 1 16 16"/>
+  </g>
+  <g transform="translate(512,492) scale(9.2) translate(-12,-12)" fill="#7D4AE8">
+    <path d="M12 2a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3a3 3 0 0 1-3-3V5a3 3 0 0 1 3-3m7 9c0 3.53-2.61 6.44-6 6.93V21h-2v-3.07c-3.39-.49-6-3.4-6-6.93h2a5 5 0 0 0 5 5a5 5 0 0 0 5-5z"/>
+  </g>
+</svg>

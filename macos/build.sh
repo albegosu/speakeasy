@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
-# Build EnglishTutor.app (menu bar app) with swiftc. No Xcode needed.
+# Build SpeakEasy.app (menu bar app) with swiftc. No Xcode needed.
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
 DIR="$(pwd)"
-APP="$DIR/EnglishTutor.app"
+APP="$DIR/SpeakEasy.app"
 MACOS="$DIR/macos"
 
 mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources"
@@ -16,7 +16,7 @@ let projectDir = "$DIR"
 EOF
 
 swiftc -O \
-    -o "$APP/Contents/MacOS/EnglishTutor" \
+    -o "$APP/Contents/MacOS/SpeakEasy" \
     "$MACOS/main.swift" "$MACOS/MenuBarApp.swift" "$MACOS/Config.swift"
 
 cp "$MACOS/Info.plist" "$APP/Contents/Info.plist"

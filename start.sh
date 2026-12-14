@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# english-tutor — one-command start.
+# SpeakEasy — one-command start.
 # Checks Ollama (running, version, models), starts the server, opens the browser.
 set -euo pipefail
 
@@ -64,16 +64,16 @@ if curl -sf "http://localhost:$PORT/api/health" >/dev/null 2>&1; then
     log "El tutor ya está corriendo en http://localhost:$PORT"
 else
     log "Arrancando el servidor en http://localhost:$PORT …"
-    nohup python3 server.py > /tmp/english-tutor.log 2>&1 &
+    nohup python3 server.py > /tmp/speakeasy.log 2>&1 &
     SERVER_PID=$!
     for _ in $(seq 1 10); do
         sleep 0.5
         curl -sf "http://localhost:$PORT/api/health" >/dev/null 2>&1 && break
-        kill -0 "$SERVER_PID" 2>/dev/null || die "El servidor murió — mira /tmp/english-tutor.log"
+        kill -0 "$SERVER_PID" 2>/dev/null || die "El servidor murió — mira /tmp/speakeasy.log"
     done
     curl -sf "http://localhost:$PORT/api/health" >/dev/null 2>&1 \
-        || die "El servidor no responde — mira /tmp/english-tutor.log"
-    log "Servidor arriba (PID $SERVER_PID, log: /tmp/english-tutor.log)"
+        || die "El servidor no responde — mira /tmp/speakeasy.log"
+    log "Servidor arriba (PID $SERVER_PID, log: /tmp/speakeasy.log)"
 fi
 
 # --- 6. Open the browser ------------------------------------------------------

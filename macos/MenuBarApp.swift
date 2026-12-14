@@ -176,7 +176,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         refreshMenu()
         let p = Process()
         p.executableURL = URL(fileURLWithPath: "/bin/bash")
-        p.arguments = ["-c", "cd '\(projectDir)' && exec python3 server.py >> /tmp/english-tutor.log 2>&1"]
+        p.arguments = ["-c", "cd '\(projectDir)' && exec python3 server.py >> /tmp/speakeasy.log 2>&1"]
         do {
             try p.run()
             serverProcess = p
@@ -226,7 +226,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
                 contentRect: NSRect(x: 0, y: 0, width: 480, height: 680),
                 styleMask: [.titled, .closable, .miniaturizable, .resizable],
                 backing: .buffered, defer: false)
-            win.title = "English Tutor"
+            win.title = "SpeakEasy"
             win.contentView = wv
             win.center()
             win.isReleasedWhenClosed = false
@@ -272,7 +272,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     }
 
     @objc private func openLog() {
-        NSWorkspace.shared.open(URL(fileURLWithPath: "/tmp/english-tutor.log"))
+        NSWorkspace.shared.open(URL(fileURLWithPath: "/tmp/speakeasy.log"))
     }
 
     // MARK: - Session keep-alive

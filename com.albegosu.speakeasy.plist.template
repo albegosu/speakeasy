@@ -3,10 +3,10 @@
 <plist version="1.0">
 <dict>
     <key>Label</key>
-    <string>com.albegosu.english-tutor</string>
+    <string>com.albegosu.speakeasy</string>
     <key>ProgramArguments</key>
     <array>
-        <string>__DIR__/EnglishTutor.app/Contents/MacOS/EnglishTutor</string>
+        <string>__DIR__/SpeakEasy.app/Contents/MacOS/SpeakEasy</string>
     </array>
     <key>WorkingDirectory</key>
     <string>__DIR__</string>
@@ -18,8 +18,8 @@
         <false/>
     </dict>
     <key>StandardOutPath</key>
-    <string>/tmp/english-tutor-launchd.log</string>
+    <string>/tmp/speakeasy-launchd.log</string>
     <key>StandardErrorPath</key>
-<string>/tmp/english-tutor-launchd.log</string>
+    <string>/tmp/speakeasy-launchd.log</string>
 </dict>
 </plist>

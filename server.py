@@ -199,5 +199,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == "__main__":
     server = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
-    print(f"English tutor -> http://localhost:{PORT}  (Ollama: {OLLAMA})")
+    print(f"SpeakEasy -> http://localhost:{PORT}  (Ollama: {OLLAMA})")
     server.serve_forever()

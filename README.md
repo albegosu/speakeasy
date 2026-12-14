@@ -1,4 +1,4 @@
-# English Tutor — local voice conversation with Ollama
+# SpeakEasy — local voice English conversation with Ollama
 
 Speak English with an AI tutor, 100% locally: microphone →
 speech-to-text → chat tutor (streaming) → text-to-speech, sentence by
@@ -19,12 +19,12 @@ Ollama ≥ 0.40.12 (tested with 0.40.22 on macOS / Apple Silicon).
 
 ### Menu bar app (recommended)
 
-A native macOS menu bar app (`EnglishTutor.app`) that manages everything:
+A native macOS menu bar app (`SpeakEasy.app`) that manages everything:
 shows server status (🟢/🟠/🔴 mic icon), starts/stops the server, warms
 up the models, and opens the tutor in its own window.
 
 ```bash
-bash macos/build.sh              # build EnglishTutor.app (needs swiftc, no Xcode)
+bash macos/build.sh              # build SpeakEasy.app (needs swiftc, no Xcode)
 ./install-autostart.sh install   # start it at login (launchd LaunchAgent)
 ./install-autostart.sh status    # check | uninstall → remove autostart
 ```

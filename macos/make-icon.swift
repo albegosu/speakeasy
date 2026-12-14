@@ -1,4 +1,4 @@
-// Draws the English Tutor app icon (purple squircle + white speech bubble
+// Draws the SpeakEasy app icon (purple squircle + white speech bubble
 // with a microphone) and exports PNGs for an .icns iconset.
 // Usage: swift macos/make-icon.swift <output-dir>
 import Cocoa

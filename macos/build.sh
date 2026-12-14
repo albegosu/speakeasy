@@ -21,6 +21,12 @@ swiftc -O \
 
 cp "$MACOS/Info.plist" "$APP/Contents/Info.plist"
 
+# Generate the app icon (purple squircle + speech bubble + microphone).
+ICON_DIR="$(mktemp -d)"
+swift "$MACOS/make-icon.swift" "$ICON_DIR" > /dev/null
+iconutil -c icns "$ICON_DIR/AppIcon.iconset" -o "$APP/Contents/Resources/AppIcon.icns"
+rm -rf "$ICON_DIR"
+
 # Ad-hoc signature so the app runs locally without Gatekeeper friction.
 codesign --force --sign - "$APP" 2>/dev/null || true
 

@@ -289,20 +289,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         case .starting: color = .systemOrange
         case .down:     color = .systemRed
         }
-        let cfg = NSImage.SymbolConfiguration(pointSize: 14, weight: .regular)
-        let base = NSImage(systemSymbolName: "mic.fill", accessibilityDescription: "English Tutor")?
-            .withSymbolConfiguration(cfg)
-        statusItem.button?.image = tinted(base, color)
-    }
-
-    private func tinted(_ image: NSImage?, _ color: NSColor) -> NSImage? {
-        guard let image = image?.copy() as? NSImage else { return nil }
-        image.isTemplate = false
-        image.lockFocus()
-        color.set()
-        NSRect(origin: .zero, size: image.size).fill(using: .sourceAtop)
-        image.unlockFocus()
-        return image
+        statusItem.button?.image = StatusIcon.image(tint: color)
     }
 
     private func refreshMenu() {
@@ -315,5 +302,40 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         startStopItem.title = running ? "Detener servidor" : "Iniciar servidor"
         warmItem.title = warmingUp ? "Recalentando…" : "Recalentar modelos"
         warmItem.isEnabled = !warmingUp && state == .up
+    }
+}
+
+/// Menu bar icon: a speech bubble with a microphone inside, tinted by state.
+enum StatusIcon {
+    static func image(tint: NSColor) -> NSImage {
+        let size = NSSize(width: 18, height: 18)
+        let img = NSImage(size: size, flipped: false) { _ in
+            tint.setFill()
+            tint.setStroke()
+            // bubble outline
+            let bubble = NSBezierPath(roundedRect: NSRect(x: 1.5, y: 4.5, width: 15, height: 11),
+                                      xRadius: 4, yRadius: 4)
+            bubble.lineWidth = 1.6
+            bubble.stroke()
+            // tail
+            let tail = NSBezierPath()
+            tail.move(to: NSPoint(x: 5.5, y: 5.0))
+            tail.line(to: NSPoint(x: 4.3, y: 1.4))
+            tail.line(to: NSPoint(x: 8.6, y: 4.7))
+            tail.close()
+            tail.lineWidth = 1.2
+            tail.fill()
+            // microphone capsule
+            let cap = NSBezierPath(roundedRect: NSRect(x: 8.1, y: 7.4, width: 1.8, height: 4.0),
+                                   xRadius: 0.9, yRadius: 0.9)
+            cap.fill()
+            // stem + base
+            NSBezierPath(rect: NSRect(x: 8.7, y: 6.2, width: 0.6, height: 1.4)).fill()
+            NSBezierPath(roundedRect: NSRect(x: 7.2, y: 5.7, width: 3.6, height: 0.9),
+                         xRadius: 0.45, yRadius: 0.45).fill()
+            return true
+        }
+        img.isTemplate = false
+        return img
     }
 }

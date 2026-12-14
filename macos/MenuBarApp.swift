@@ -23,6 +23,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     private var modelsLine: NSMenuItem!
     private var startStopItem: NSMenuItem!
     private var warmItem: NSMenuItem!
+    private var keepAliveItem: NSMenuItem!
+    private var keepAliveTimer: Timer?
+    private var keepAliveSession = true
 
     // MARK: - Lifecycle
 
@@ -50,6 +53,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         warmItem.target = self
         menu.addItem(warmItem)
 
+        keepAliveItem = NSMenuItem(title: "Mantener modelos calientes", action: #selector(toggleKeepAlive), keyEquivalent: "")
+        keepAliveItem.target = self
+        keepAliveItem.state = .on
+        menu.addItem(keepAliveItem)
+
         let logsItem = NSMenuItem(title: "Ver log", action: #selector(openLog), keyEquivalent: "")
         logsItem.target = self
         menu.addItem(logsItem)
@@ -68,6 +76,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         }
         RunLoop.main.add(pollTimer!, forMode: .common)
         poll()
+        updateKeepAliveTimer()
     }
 
     func applicationWillTerminate(_ notification: Notification) {
@@ -266,6 +275,43 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         NSWorkspace.shared.open(URL(fileURLWithPath: "/tmp/english-tutor.log"))
     }
 
+    // MARK: - Session keep-alive
+
+    /// While a session is active, ping Ollama with a 1-token completion every
+    /// 4 minutes so the models stay loaded in RAM between your pauses.
+    @objc private func toggleKeepAlive() {
+        keepAliveSession.toggle()
+        keepAliveItem.state = keepAliveSession ? .on : .off
+        updateKeepAliveTimer()
+    }
+
+    private func updateKeepAliveTimer() {
+        keepAliveTimer?.invalidate()
+        keepAliveTimer = nil
+        guard keepAliveSession else { return }
+        let t = Timer.scheduledTimer(withTimeInterval: 240, repeats: true) { [weak self] _ in
+            self?.pingKeepAlive()
+        }
+        RunLoop.main.add(t, forMode: .common)
+        keepAliveTimer = t
+    }
+
+    private func pingKeepAlive() {
+        guard state == .up else { return }
+        let body: [String: Any] = [
+            "model": chatModel,
+            "messages": [["role": "user", "content": "."]],
+            "think": false,
+            "max_tokens": 1,
+            "stream": false,
+        ]
+        var req = URLRequest(url: ollamaBase.appendingPathComponent("v1/chat/completions"))
+        req.httpMethod = "POST"
+        req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        URLSession.shared.dataTask(with: req).resume()   // fire and forget
+    }
+
     @objc private func quit() {
         NSApp.terminate(nil)
     }
@@ -289,7 +335,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
         case .starting: color = .systemOrange
         case .down:     color = .systemRed
         }
-        statusItem.button?.image = StatusIcon.image(tint: color)
+        statusItem.button?.image = StatusIcon.image()
+        statusItem.button?.contentTintColor = color
     }
 
     private func refreshMenu() {
@@ -305,37 +352,36 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     }
 }
 
-/// Menu bar icon: a speech bubble with a microphone inside, tinted by state.
+/// Menu bar icon: a *solid* speech bubble with the microphone knocked out.
+/// Solid shapes read far better than outlines at 18 px. Template image, so
+/// macOS tints it with `contentTintColor` (status color) in any appearance.
 enum StatusIcon {
-    static func image(tint: NSColor) -> NSImage {
+    static func image() -> NSImage {
         let size = NSSize(width: 18, height: 18)
         let img = NSImage(size: size, flipped: false) { _ in
-            tint.setFill()
-            tint.setStroke()
-            // bubble outline
-            let bubble = NSBezierPath(roundedRect: NSRect(x: 1.5, y: 4.5, width: 15, height: 11),
-                                      xRadius: 4, yRadius: 4)
-            bubble.lineWidth = 1.6
-            bubble.stroke()
-            // tail
+            NSColor.black.setFill()
+            // solid bubble + tail
+            let bubble = NSBezierPath(roundedRect: NSRect(x: 1, y: 4, width: 16, height: 11.5),
+                                      xRadius: 4.5, yRadius: 4.5)
+            bubble.fill()
             let tail = NSBezierPath()
-            tail.move(to: NSPoint(x: 5.5, y: 5.0))
-            tail.line(to: NSPoint(x: 4.3, y: 1.4))
-            tail.line(to: NSPoint(x: 8.6, y: 4.7))
+            tail.move(to: NSPoint(x: 5.2, y: 4.6))
+            tail.line(to: NSPoint(x: 3.6, y: 0.8))
+            tail.line(to: NSPoint(x: 8.8, y: 4.2))
             tail.close()
-            tail.lineWidth = 1.2
             tail.fill()
-            // microphone capsule
-            let cap = NSBezierPath(roundedRect: NSRect(x: 8.1, y: 7.4, width: 1.8, height: 4.0),
-                                   xRadius: 0.9, yRadius: 0.9)
+            // knock the microphone out of the bubble
+            if let ctx = NSGraphicsContext.current { ctx.compositingOperation = .destinationOut }
+            let cap = NSBezierPath(roundedRect: NSRect(x: 7.7, y: 7.6, width: 2.6, height: 5.2),
+                                   xRadius: 1.3, yRadius: 1.3)
             cap.fill()
-            // stem + base
-            NSBezierPath(rect: NSRect(x: 8.7, y: 6.2, width: 0.6, height: 1.4)).fill()
-            NSBezierPath(roundedRect: NSRect(x: 7.2, y: 5.7, width: 3.6, height: 0.9),
-                         xRadius: 0.45, yRadius: 0.45).fill()
+            NSBezierPath(rect: NSRect(x: 8.65, y: 6.3, width: 0.7, height: 1.5)).fill()
+            NSBezierPath(roundedRect: NSRect(x: 6.4, y: 5.6, width: 5.2, height: 1.1),
+                         xRadius: 0.55, yRadius: 0.55).fill()
+            if let ctx = NSGraphicsContext.current { ctx.compositingOperation = .sourceOver }
             return true
         }
-        img.isTemplate = false
+        img.isTemplate = true
         return img
     }
 }

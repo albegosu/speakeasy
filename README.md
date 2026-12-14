@@ -1,5 +1,7 @@
 # SpeakEasy — local voice English conversation with Ollama
 
+![SpeakEasy icon](assets/app-icon.png)
+
 Speak English with an AI tutor, 100% locally: microphone →
 speech-to-text → chat tutor (streaming) → text-to-speech, sentence by
 sentence. No accounts, no cloud, no pip dependencies.

@@ -33,6 +33,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     private var warmingUp = false
     private var autoStartDone = false
     private var lastOllamaAttempt = Date.distantPast
+    private var ollamaUp = false
 
     private var statusLine: NSMenuItem!
     private var modelsLine: NSMenuItem!
@@ -157,7 +158,12 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
                         self.refreshMenu()
                     }
                     self.autoStartServerIfNeeded()
-                    self.ensureOllama()
+                    // Only launch the Ollama app when its own API is down —
+                    // never while Ollama is already running (that stole focus
+                    // every minute whenever the tutor server was stopped).
+                    if !self.ollamaUp {
+                        self.ensureOllama()
+                    }
                 }
             }
         }.resume()
@@ -165,7 +171,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     }
 
     private func pollModels() {
-        URLSession.shared.dataTask(with: ollamaBase.appendingPathComponent("api/ps")) { [weak self] data, _, _ in
+        URLSession.shared.dataTask(with: ollamaBase.appendingPathComponent("api/ps")) { [weak self] data, resp, _ in
+            let reachable = (resp as? HTTPURLResponse)?.statusCode == 200
             var line = "Ollama: sin conexión"
             if let data = data,
                let obj = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -177,7 +184,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
                     line = "En RAM: " + names.joined(separator: ", ")
                 }
             }
-            DispatchQueue.main.async { self?.modelsLine.title = line }
+            DispatchQueue.main.async {
+                self?.modelsLine.title = line
+                self?.ollamaUp = reachable
+            }
         }.resume()
     }
 

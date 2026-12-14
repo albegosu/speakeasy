@@ -331,9 +331,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WKUIDelegate {
     private func refreshIcon() {
         let color: NSColor
         switch state {
-        case .up:       color = .systemGreen
-        case .starting: color = .systemOrange
-        case .down:     color = .systemRed
+        case .up:       color = NSColor(srgbRed: 0.30, green: 0.85, blue: 0.55, alpha: 1) // green: session active
+        case .starting: color = .white                                                        // white: getting ready
+        case .down:     color = NSColor(srgbRed: 0.72, green: 0.74, blue: 0.80, alpha: 1) // light gray: off
         }
         statusItem.button?.image = StatusIcon.image()
         statusItem.button?.contentTintColor = color

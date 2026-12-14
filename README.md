@@ -2,7 +2,7 @@
 
 ![SpeakEasy icon](assets/app-icon.png)
 
-*App icon glyphs: [Phosphor Icons](https://phosphoricons.com) (MIT) and [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0), sourced via [Iconify](https://iconify.design).*
+*App icon glyph: [Material Design Icons](https://pictogrammers.com/library/mdi/) (Apache 2.0), sourced via [Iconify](https://iconify.design).*
 
 Speak English with an AI tutor, 100% locally: microphone →
 speech-to-text → chat tutor (streaming) → text-to-speech, sentence by

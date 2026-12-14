@@ -17,9 +17,29 @@ Ollama ≥ 0.40.12 (tested with 0.40.22 on macOS / Apple Silicon).
 
 ## Run
 
+### Menu bar app (recommended)
+
+A native macOS menu bar app (`EnglishTutor.app`) that manages everything:
+shows server status (🟢/🟠/🔴 mic icon), starts/stops the server, warms
+up the models, and opens the tutor in its own window.
+
+```bash
+bash macos/build.sh              # build EnglishTutor.app (needs swiftc, no Xcode)
+./install-autostart.sh install   # start it at login (launchd LaunchAgent)
+./install-autostart.sh status    # check | uninstall → remove autostart
+```
+
+The first time you open the tutor window, macOS will ask for microphone
+permission — grant it once.
+
+### Plain server
+
 ```bash
 python3 server.py          # http://localhost:8765
 ```
+
+Or `./start.sh`, which checks Ollama (running, version, models), starts
+the server and opens the browser.
 
 Optional environment variables: `PORT`, `OLLAMA_HOST_URL`, `CHAT_MODEL`,
 `STT_MODEL`, `TTS_MODEL`.
@@ -45,6 +65,9 @@ Optional environment variables: `PORT`, `OLLAMA_HOST_URL`, `CHAT_MODEL`,
 
 ## Architecture
 
+- `macos/` — Swift menu bar app (NSStatusItem + WKWebView), built with
+  `swiftc`; no Xcode project. It owns the server lifecycle and grants
+  microphone permission to the web view.
 - `server.py` — stdlib-only server: static files + proxy to Ollama
   (`/api/chat` passes the SSE stream through; `/api/transcribe` and
   `/api/speak` forward multipart/JSON). No pip dependencies.
